@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#5a1835">
+  <title>Herbolario | Plantas medicinales</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --forest: #5a1835;
+      --leaf: #b54a3c;
+      --sage: #efd2c1;
+      --cream: #fbf4e8;
+      --ink: #402932;
+      --muted: #7b6265;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 280px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: var(--cream);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    img {
+      max-width: 100%;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .login-screen {
+      display: grid;
+      min-height: 100vh;
+      min-height: 100svh;
+      grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr);
+      overflow: hidden;
+      background: var(--forest);
+    }
+
+    .login-screen[hidden] {
+      display: none;
+    }
+
+    .cover {
+      position: relative;
+      display: flex;
+      min-height: 100vh;
+      min-height: 100svh;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(32px, 7vw, 92px);
+      overflow: hidden;
+      color: #fffdf5;
+      background:
+        radial-gradient(ellipse at 75% 70%, #477754 0, transparent 38%),
+        linear-gradient(145deg, #17382f 8%, #244d3b 58%, #315c41);
+    }
+
+    .cover::before,
+    .cover::after {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+
+    .cover::before {
+      right: -120px;
+      bottom: -100px;
+      animation: orbit-drift 12s ease-in-out infinite alternate;
+    }
+
+    .cover::after {
+      right: -70px;
+      bottom: -50px;
+      width: 260px;
+      height: 260px;
+      animation: orbit-drift 9s ease-in-out infinite alternate-reverse;
+    }
+
+    .brand {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 1px solid rgb(255 255 255 / 40%);
+      border-radius: 50%;
+    }
+
+    .brand-mark svg {
+      width: 29px;
+      height: 29px;
+    }
+
+    .cover-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 590px;
+      margin: auto 0;
+      padding: 70px 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: #c5d6b7;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .cover h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(3.2rem, 7vw, 6.4rem);
+      font-weight: 400;
+      letter-spacing: -0.055em;
+      line-height: 0.98;
+    }
+
+    .cover-copy > p:last-child {
+      max-width: 390px;
+      margin: 24px 0 0;
+      color: #d7e1d3;
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .cover-note {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      color: #d7e1d3;
+      font-size: 0.85rem;
+    }
+
+    .cover .brand {
+      animation: section-enter 650ms 80ms ease both;
+    }
+
+    .cover-copy {
+      animation: section-enter 700ms 180ms ease both;
+    }
+
+    .cover-note {
+      animation: section-enter 600ms 300ms ease both;
+    }
+
+    .login-panel {
+      display: grid;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: 42px;
+      place-items: center;
+      background: var(--cream);
+    }
+
+    .login-card {
+      width: min(100%, 390px);
+    }
+
+    .login-card:not([hidden]) {
+      animation: section-enter 650ms 120ms ease both;
+    }
+
+    .login-card[hidden] {
+      display: none;
+    }
+
+    .login-card .eyebrow {
+      color: var(--leaf);
+    }
+
+    .login-card h2 {
+      margin: 0;
+      color: var(--forest);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 4vw, 3rem);
+      font-weight: 400;
+      letter-spacing: -0.04em;
+    }
+
+    .login-intro {
+      margin: 12px 0 32px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .field label {
+      color: var(--forest);
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 14px;
+      border: 1px solid #d6ddd4;
+      border-radius: 8px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    }
+
+    .field input:focus {
+      border-color: var(--leaf);
+      box-shadow: 0 0 0 3px rgb(57 118 90 / 14%);
+      transform: translateY(-1px);
+    }
+
+    .password-input-wrap {
+      position: relative;
+    }
+
+    .password-input-wrap input {
+      padding-right: 50px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      display: grid;
+      width: 36px;
+      height: 36px;
+      padding: 7px;
+      transform: translateY(-50%);
+      place-items: center;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+
+    .password-toggle:hover,
+    .password-toggle:focus-visible {
+      outline: none;
+      background: var(--sage);
+      color: var(--forest);
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .password-toggle svg {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .password-toggle .eye-off-icon,
+    .password-toggle[aria-pressed="true"] .eye-icon {
+      display: none;
+    }
+
+    .password-toggle[aria-pressed="true"] .eye-off-icon {
+      display: block;
+    }
+
+    .submit-button {
+      width: 100%;
+      min-height: 52px;
+      margin-top: 6px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--forest);
+      color: white;
+      cursor: pointer;
+      font-weight: 650;
+      transition: background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    }
+
+    .submit-button:hover {
+      transform: translateY(-2px);
+      background: var(--leaf);
+      box-shadow: 0 8px 18px rgb(90 24 53 / 18%);
+    }
+
+    .submit-button:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .demo-note {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .account-prompt {
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .link-button {
+      padding: 4px;
+      border: 0;
+      background: transparent;
+      color: var(--leaf);
+      cursor: pointer;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 180ms ease, transform 180ms ease;
+    }
+
+    .link-button:hover {
+      color: var(--forest);
+      transform: translateY(-1px);
+    }
+
+    .link-button:focus-visible {
+      border-radius: 3px;
+      outline: 2px solid var(--leaf);
+      outline-offset: 2px;
+    }
+
+    .registration-message {
+      margin: 16px 0 0;
+      color: var(--forest);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .intro-screen {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 20px;
+      background:
+        radial-gradient(ellipse at 50% 60%, #315c41 0, transparent 42%),
+        var(--forest);
+      color: #fffdf5;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-screen.is-playing {
+      animation: screen-in 2.5s ease both;
+    }
+
+    .intro-logo {
+      display: grid;
+      width: 112px;
+      height: 112px;
+      place-items: center;
+      border: 1px solid rgb(255 255 255 / 42%);
+      border-radius: 50%;
+      animation: logo-in 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .intro-logo svg {
+      width: 64px;
+      height: 64px;
+    }
+
+    .intro-name {
+      margin: 0;
+      animation: name-in 850ms 350ms ease both;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      letter-spacing: 0.04em;
+    }
+
+    .intro-caption {
+      margin: -12px 0 0;
+      animation: name-in 850ms 550ms ease both;
+      color: #d7e1d3;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .catalog {
+      display: none;
+      min-height: 100vh;
+      min-height: 100svh;
+      animation: catalog-in 700ms ease both;
+    }
+
+    .catalog .eyebrow {
+      color: var(--leaf);
+    }
+
+    .catalog.is-visible {
+      display: block;
+    }
+
+    .site-header {
+      display: flex;
+      min-height: 74px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px clamp(22px, 7vw, 100px);
+      background: var(--forest);
+      color: #fffdf5;
+    }
+
+    .site-header .brand {
+      font-size: 0.92rem;
+    }
+
+    .site-header .brand-mark {
+      width: 38px;
+      height: 38px;
+      transition: transform 220ms ease, background 220ms ease;
+    }
+
+    .site-header .brand:hover .brand-mark {
+      transform: rotate(-8deg) scale(1.06);
+      background: rgb(255 255 255 / 10%);
+    }
+
+    .logout-button {
+      padding: 9px 14px;
+      border: 1px solid rgb(255 255 255 / 45%);
+      border-radius: 7px;
+      background: transparent;
+      color: #fffdf5;
+      cursor: pointer;
+      transition: background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .logout-button:hover {
+      transform: translateY(-2px);
+      background: rgb(255 255 255 / 10%);
+      box-shadow: 0 5px 14px rgb(0 0 0 / 12%);
+    }
+
+    .site-navigation {
+      position: sticky;
+      z-index: 4;
+      top: 0;
+      display: flex;
+      gap: 6px;
+      padding: 10px clamp(16px, 5vw, 72px);
+      overflow-x: auto;
+      border-bottom: 1px solid #e6e9df;
+      background: #fffefa;
+      scrollbar-width: thin;
+    }
+
+    .site-navigation a {
+      position: relative;
+      flex: 0 0 auto;
+      min-width: 0;
+      max-width: 100%;
+      padding: 10px 12px;
+      border-radius: 7px;
+      color: var(--forest);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+
+    .site-navigation a::after {
+      position: absolute;
+      right: 12px;
+      bottom: 5px;
+      left: 12px;
+      height: 2px;
+      transform: scaleX(0);
+      transform-origin: left;
+      border-radius: 2px;
+      background: var(--leaf);
+      content: "";
+      transition: transform 200ms ease;
+    }
+
+    .site-navigation a:hover,
+    .site-navigation a:focus-visible {
+      outline: none;
+      transform: translateY(-2px);
+      background: var(--sage);
+      color: var(--forest);
+    }
+
+    .site-navigation a:hover::after,
+    .site-navigation a:focus-visible::after,
+    .site-navigation a[aria-current="page"]::after {
+      transform: scaleX(1);
+    }
+
+    .site-navigation a[aria-current="page"] {
+      background: var(--sage);
+      color: var(--forest);
+    }
+
+    .catalog-view[hidden] {
+      display: none !important;
+    }
+
+    .catalog-view:not([hidden]) {
+      min-height: calc(100vh - 130px);
+      animation: section-enter 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .catalog-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr);
+      align-items: center;
+      gap: clamp(36px, 7vw, 88px);
+      padding: clamp(54px, 8vw, 100px) max(5%, calc((100% - 1080px) / 2));
+      background: var(--sage);
+      text-align: left;
+    }
+
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+      color: var(--forest);
+      font-size: 1.15rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hero-brand .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-color: rgb(24 60 50 / 40%);
+    }
+
+    .hero-brand .brand-mark svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .catalog-hero h1 {
+      margin: 0;
+      color: var(--forest);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.7rem, 5.5vw, 4.8rem);
+      font-weight: 400;
+      letter-spacing: -0.05em;
+      line-height: 1.04;
+    }
+
+    .hero-description {
+      max-width: 520px;
+      margin: 20px 0 0;
+      color: #4c6254;
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .hero-visual {
+      display: grid;
+      min-height: 330px;
+      padding: 18px;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 48% 48% 18px 18px;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgb(255 255 255 / 13%), transparent 58%),
+        var(--forest);
+      box-shadow: 0 20px 55px rgb(24 60 50 / 15%);
+    }
+
+    .hero-visual svg {
+      display: block;
+      width: min(100%, 430px);
+      height: auto;
+      transition: transform 550ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .hero-visual:hover svg {
+      transform: scale(1.035) rotate(1deg);
+    }
+
+    .plant-section {
+      width: min(1080px, 90%);
+      margin: 0 auto;
+      padding: 62px 0 74px;
+      scroll-margin-top: 72px;
+    }
+
+    .content-section {
+      padding: 64px max(5%, calc((100% - 1080px) / 2));
+      scroll-margin-top: 72px;
+    }
+
+    .content-section:nth-of-type(even) {
+      background: #fffefa;
+    }
+
+    .content-section h2 {
+      margin: 0 0 14px;
+      color: var(--forest);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 400;
+    }
+
+    .content-section > p:not(.eyebrow) {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .gallery-grid,
+    .source-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin: 26px 0 0;
+    }
+
+    .plant-grid > *,
+    .plant-list > *,
+    .gallery-grid > *,
+    .source-list > * {
+      animation: section-enter 480ms ease both;
+    }
+
+    .plant-grid > :nth-child(2),
+    .plant-list > :nth-child(2),
+    .gallery-grid > :nth-child(2),
+    .source-list > :nth-child(2) {
+      animation-delay: 50ms;
+    }
+
+    .plant-grid > :nth-child(3),
+    .plant-list > :nth-child(3),
+    .gallery-grid > :nth-child(3),
+    .source-list > :nth-child(3) {
+      animation-delay: 100ms;
+    }
+
+    .plant-grid > :nth-child(4),
+    .plant-list > :nth-child(4),
+    .gallery-grid > :nth-child(4),
+    .source-list > :nth-child(4) {
+      animation-delay: 150ms;
+    }
+
+    .plant-grid > :nth-child(5),
+    .plant-list > :nth-child(5),
+    .gallery-grid > :nth-child(5),
+    .source-list > :nth-child(5) {
+      animation-delay: 200ms;
+    }
+
+    .gallery-item,
+    .source-card {
+      padding: 22px;
+      border: 1px solid #e6e9df;
+      border-radius: 10px;
+      background: var(--cream);
+      transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+    }
+
+    .gallery-item {
+      display: grid;
+      min-height: 180px;
+      align-content: center;
+      justify-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 210px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--sage);
+      transition: filter 220ms ease, transform 350ms ease;
+    }
+
+    .gallery-item:hover img {
+      filter: saturate(1.08);
+      transform: scale(1.025);
+    }
+
+    .gallery-item figcaption {
+      color: var(--forest);
+      font-weight: 650;
+    }
+
+    .source-list {
+      padding: 0;
+      list-style: none;
+    }
+
+    .source-card h3 {
+      margin: 0 0 8px;
+      color: var(--forest);
+      font-size: 1rem;
+    }
+
+    .source-card a {
+      color: var(--leaf);
+      overflow-wrap: anywhere;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: color 180ms ease;
+    }
+
+    .source-card a:hover,
+    .contact-placeholder a:hover {
+      color: var(--forest);
+    }
+
+    .contact-placeholder {
+      margin-top: 20px !important;
+      padding: 16px 18px;
+      border-left: 4px solid var(--leaf);
+      background: var(--sage);
+    }
+
+    .content-section a {
+      color: var(--leaf);
+      text-underline-offset: 3px;
+      transition: color 180ms ease;
+    }
+
+    .content-section a:hover {
+      color: var(--forest);
+    }
+
+    .content-section a:focus-visible {
+      border-radius: 2px;
+      outline: 2px solid var(--leaf);
+      outline-offset: 3px;
+    }
+
+    .section-heading {
+      margin-bottom: 28px;
+    }
+
+    .section-heading .eyebrow {
+      margin-bottom: 8px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      color: var(--forest);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 400;
+    }
+
+    .plant-tools {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+      align-items: end;
+      gap: 14px;
+      margin: 0 0 24px;
+    }
+
+    .plant-tool {
+      display: grid;
+      gap: 7px;
+    }
+
+    .plant-tool label {
+      color: var(--forest);
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+
+    .plant-tool input,
+    .plant-tool select {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 1px solid #d6ddd4;
+      border-radius: 8px;
+      outline: none;
+      background: #fffefa;
+      color: var(--ink);
+      font: inherit;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .plant-tool input:focus,
+    .plant-tool select:focus {
+      border-color: var(--leaf);
+      box-shadow: 0 0 0 3px rgb(181 74 60 / 14%);
+    }
+
+    .plant-search-status {
+      margin: 0 0 0 2px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .plant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 18px;
+    }
+
+    .plant-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      margin: 0;
+      padding: 0;
+      gap: 16px;
+      list-style: none;
+    }
+
+    .plant-list li {
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      padding: 16px;
+      border: 1px solid #e6e9df;
+      border-radius: 10px;
+      background: #fffefa;
+      color: var(--forest);
+      font-size: 1.05rem;
+      font-weight: 600;
+      transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+    }
+
+    .plant-list li[hidden] {
+      display: none;
+    }
+
+    .plant-list img {
+      width: 100%;
+      height: 190px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--sage);
+      transition: filter 220ms ease, transform 350ms ease;
+    }
+
+    .plant-list li:hover img {
+      filter: saturate(1.08);
+      transform: scale(1.025);
+    }
+
+    .plant-names {
+      display: grid;
+      gap: 4px;
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 400;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    .plant-names p {
+      margin: 0;
+    }
+
+    .plant-names strong {
+      color: var(--forest);
+    }
+
+    .plant-use {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    .plant-use strong {
+      color: var(--forest);
+    }
+
+    .plant-card {
+      min-height: 210px;
+      padding: 25px;
+      border: 1px solid #e6e9df;
+      border-radius: 12px;
+      background: #fffefa;
+      box-shadow: 0 8px 24px rgb(36 57 42 / 5%);
+      transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+    }
+
+    .plant-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 18px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--sage);
+      color: var(--forest);
+      font-size: 1.25rem;
+      transition: transform 240ms ease, background 240ms ease;
+    }
+
+    .plant-card h3 {
+      margin: 0 0 8px;
+      color: var(--forest);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.4rem;
+      font-weight: 500;
+    }
+
+    .plant-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+
+    .notice {
+      margin-top: 28px;
+      padding: 18px 20px;
+      border-left: 4px solid #bd9550;
+      border-radius: 5px;
+      background: #f0ead9;
+      color: #514a3b;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    .quiz-form {
+      display: grid;
+      max-width: 860px;
+      gap: 16px;
+    }
+
+    .quiz-question {
+      display: grid;
+      gap: 9px;
+      margin: 0;
+      padding: 18px;
+      border: 1px solid #e6e9df;
+      border-radius: 10px;
+      background: #fffefa;
+    }
+
+    .quiz-question legend {
+      padding: 0 6px;
+      color: var(--forest);
+      font-weight: 700;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      color: var(--ink);
+      cursor: pointer;
+      line-height: 1.5;
+      transition: background 160ms ease;
+    }
+
+    .quiz-option:hover {
+      background: var(--cream);
+    }
+
+    .quiz-option input {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      accent-color: var(--forest);
+    }
+
+    .quiz-submit {
+      width: fit-content;
+      min-width: 190px;
+      padding: 0 20px;
+    }
+
+    .quiz-result {
+      max-width: 860px;
+      margin: 18px 0 0;
+      padding: 16px 18px;
+      border-left: 4px solid var(--leaf);
+      border-radius: 6px;
+      background: var(--sage);
+      color: var(--forest);
+      font-weight: 650;
+      line-height: 1.6;
+    }
+
+    .site-footer {
+      padding: 22px;
+      background: var(--forest);
+      color: #d7e1d3;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .site-footer p {
+      margin: 0;
+    }
+
+    .plant-mascot {
+      position: fixed;
+      z-index: 3;
+      right: clamp(12px, 3vw, 28px);
+      bottom: clamp(12px, 3vw, 24px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 9px;
+      pointer-events: none;
+    }
+
+    .plant-mascot.is-login {
+      top: clamp(12px, 3vw, 24px);
+      bottom: auto;
+    }
+
+    .plant-mascot-message {
+      display: grid;
+      width: min(280px, calc(100vw - 96px));
+      grid-template-columns: 1fr auto;
+      align-items: start;
+      gap: 8px;
+      padding: 12px 12px 12px 15px;
+      border: 1px solid #efd2c1;
+      border-radius: 16px 16px 4px 16px;
+      background: #fffefa;
+      box-shadow: 0 10px 28px rgb(64 41 50 / 16%);
+      color: var(--ink);
+      pointer-events: auto;
+      animation: mascot-bubble-in 320ms ease both;
+    }
+
+    .plant-mascot-message[hidden] {
+      display: none;
+    }
+
+    .plant-mascot-message p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .plant-mascot-close {
+      display: grid;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: var(--sage);
+      color: var(--forest);
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+      pointer-events: auto;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .plant-mascot-close:hover,
+    .plant-mascot-close:focus-visible {
+      transform: rotate(90deg);
+      background: #e4bda9;
+    }
+
+    .plant-mascot-button {
+      display: grid;
+      width: 94px;
+      height: 100px;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      cursor: grab;
+      pointer-events: auto;
+      touch-action: none;
+      transition: transform 200ms ease, filter 200ms ease;
+    }
+
+    .plant-mascot-button:hover {
+      transform: translateY(-4px) scale(1.05);
+      filter: drop-shadow(0 8px 8px rgb(23 56 47 / 24%));
+    }
+
+    .plant-mascot-button:active {
+      cursor: grabbing;
+      transform: scale(0.96);
+    }
+
+    .plant-mascot-button:focus-visible,
+    .plant-mascot-close:focus-visible {
+      outline: 3px solid #d59a70;
+      outline-offset: 3px;
+    }
+
+    .mascot-plant-art {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 5px 5px rgb(23 56 47 / 18%));
+      animation: mascot-bob 2.8s ease-in-out infinite;
+    }
+
+    .mascot-leaf-left,
+    .mascot-leaf-right {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+    }
+
+    .mascot-leaf-left {
+      animation: mascot-leaf-left 2.1s ease-in-out infinite;
+    }
+
+    .mascot-leaf-right {
+      animation: mascot-leaf-right 2.4s ease-in-out infinite;
+    }
+
+    .plant-mascot-button.is-cheering .mascot-plant-art {
+      animation: mascot-hop 480ms ease;
+    }
+
+    .plant-mascot.is-dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+
+    .plant-mascot.is-dragging .plant-mascot-button {
+      cursor: grabbing;
+      transition: none;
+      transform: none;
+    }
+
+    @media (max-width: 760px) {
+      .plant-mascot-button {
+        width: 78px;
+        height: 84px;
+      }
+
+      .plant-mascot-message {
+        width: min(250px, calc(100vw - 88px));
+      }
+
+      .plant-mascot.is-login {
+        top: 12px;
+      }
+
+      .plant-mascot.is-login .plant-mascot-button {
+        width: 66px;
+        height: 72px;
+      }
+
+      .plant-mascot.is-login .plant-mascot-message {
+        width: min(220px, calc(100vw - 82px));
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .gallery-item:hover,
+      .gallery-item:focus-within,
+      .source-card:hover,
+      .source-card:focus-within,
+      .plant-list li:hover,
+      .plant-list li:focus-within,
+      .plant-card:hover,
+      .plant-card:focus-within {
+        transform: translateY(-5px);
+        border-color: rgb(181 74 60 / 35%);
+        box-shadow: 0 16px 30px rgb(64 41 50 / 12%);
+      }
+
+      .plant-card:hover .plant-icon,
+      .plant-card:focus-within .plant-icon {
+        transform: rotate(-8deg) scale(1.08);
+        background: #f3dfd1;
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+      border: 0;
+    }
+
+    @keyframes logo-in {
+      from { opacity: 0; transform: scale(0.55) rotate(-18deg); }
+      to { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    @keyframes name-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes screen-in {
+      0% { opacity: 0; }
+      14%, 72% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes catalog-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes section-enter {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes orbit-drift {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-18px, -14px, 0); }
+    }
+
+    @keyframes mascot-bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes mascot-leaf-left {
+      0%, 100% { transform: rotate(0); }
+      50% { transform: rotate(-9deg); }
+    }
+
+    @keyframes mascot-leaf-right {
+      0%, 100% { transform: rotate(0); }
+      50% { transform: rotate(9deg); }
+    }
+
+    @keyframes mascot-hop {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      35% { transform: translateY(-12px) rotate(-8deg); }
+      70% { transform: translateY(-4px) rotate(7deg); }
+    }
+
+    @keyframes mascot-bubble-in {
+      from { opacity: 0; transform: translateY(8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 760px) {
+      .login-screen {
+        grid-template-columns: 1fr;
+      }
+
+      .catalog-hero {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding: 52px 7%;
+      }
+
+      .hero-brand {
+        margin-bottom: 24px;
+      }
+
+      .hero-visual {
+        min-height: 260px;
+      }
+
+      .cover {
+        min-height: 42vh;
+        min-height: 42svh;
+        padding: 28px 8vw;
+      }
+
+      .cover-copy {
+        padding: 44px 0 36px;
+      }
+
+      .cover h1 {
+        font-size: clamp(3rem, 13vw, 5rem);
+      }
+
+      .cover-copy > p:last-child {
+        margin-top: 16px;
+      }
+
+      .cover-note {
+        display: none;
+      }
+
+      .login-panel {
+        min-height: auto;
+        padding: 42px 24px 52px;
+      }
+
+      .site-header {
+        gap: 10px;
+        padding: 12px 16px;
+      }
+
+      .site-header .brand {
+        gap: 8px;
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+      }
+
+      .site-header .brand-mark {
+        width: 34px;
+        height: 34px;
+      }
+
+      .logout-button {
+        min-height: 44px;
+        padding: 8px 10px;
+        font-size: 0.8rem;
+      }
+
+    }
+
+    @media (max-width: 900px) {
+      .site-navigation {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+        padding: 8px 10px;
+        overflow-x: visible;
+      }
+
+      .site-navigation a {
+        display: flex;
+        min-height: 44px;
+        flex: 0 1 auto;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 9px;
+        font-size: 0.8rem;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .site-header {
+        padding: 10px 12px;
+      }
+
+      .site-header .brand {
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+      }
+
+      .site-header .brand-mark {
+        width: 30px;
+        height: 30px;
+      }
+
+      .logout-button {
+        padding: 7px 8px;
+        font-size: 0.75rem;
+      }
+
+      .site-navigation a {
+        padding: 7px 8px;
+        font-size: 0.74rem;
+      }
+
+      .login-panel {
+        padding-right: 18px;
+        padding-left: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .mascot-plant-art,
+      .mascot-leaf-left,
+      .mascot-leaf-right {
+        animation: none !important;
+      }
+
+      .plant-mascot-button:hover,
+      .plant-mascot-button:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="login-screen" id="loginScreen" aria-label="Portada e inicio de sesión">
+      <div class="cover">
+        <div class="brand" aria-label="Herbolario">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M24 39V20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M24 27C14 27 10 21 10 12c9 0 15 4 15 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M24 22c0-9 5-14 15-14 0 9-5 15-15 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M17 39h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>Herbolario</span>
+        </div>
+
+        <div class="cover-copy">
+          <p class="eyebrow">Un espacio para aprender</p>
+          <h1>Catálogo digital de herbolaria mazahua en San Felipe del Progreso</h1>
+          <p>Explora una colección de plantas medicinales y conoce sus usos tradicionales.</p>
+        </div>
+
+        <p class="cover-note">Naturaleza, conocimiento y tradición.</p>
+      </div>
+
+      <div class="login-panel">
+        <form class="login-card" id="loginForm">
+          <p class="eyebrow">Bienvenido/a</p>
+          <h2>Inicia sesión</h2>
+          <p class="login-intro">Ingresa tus datos para descubrir el herbario.</p>
+
+          <div class="field">
+            <label for="username">Usuario</label>
+            <input id="username" name="username" type="text" autocomplete="username" placeholder="Tu nombre de usuario" required>
+          </div>
+
+          <div class="field">
+            <label for="password">Contraseña</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+          </div>
+
+          <button class="submit-button" type="submit">Entrar al herbario</button>
+          <p class="demo-note">Este formulario es una demostración visual: no verifica ni guarda tus credenciales.</p>
+          <p class="account-prompt">¿No tienes cuenta? <button class="link-button" id="showRegisterButton" type="button">Crear cuenta</button></p>
+        </form>
+
+        <form class="login-card" id="registerForm" hidden>
+          <p class="eyebrow">Únete al herbario</p>
+          <h2>Crear cuenta</h2>
+          <p class="login-intro">Completa tus datos para registrarte.</p>
+
+          <div class="field">
+            <label for="newUsername">Nombre de usuario</label>
+            <input id="newUsername" name="newUsername" type="text" autocomplete="username" placeholder="Elige un nombre de usuario" required>
+          </div>
+
+          <div class="field">
+            <label for="newEmail">Correo electrónico</label>
+            <input id="newEmail" name="newEmail" type="email" autocomplete="email" placeholder="tu@correo.com" required>
+          </div>
+
+          <div class="field">
+            <label for="newPassword">Contraseña</label>
+            <div class="password-input-wrap">
+              <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" placeholder="Crea una contraseña" required>
+              <button class="password-toggle" type="button" data-target="newPassword" aria-controls="newPassword" aria-label="Mostrar contraseña" aria-pressed="false">
+                <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                  <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a14.8 14.8 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="confirmPassword">Confirmar contraseña</label>
+            <div class="password-input-wrap">
+              <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Escribe de nuevo tu contraseña" required>
+              <button class="password-toggle" type="button" data-target="confirmPassword" aria-controls="confirmPassword" aria-label="Mostrar contraseña" aria-pressed="false">
+                <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="eye-off-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                  <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a14.8 14.8 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button class="submit-button" type="submit">Crear cuenta</button>
+          <p class="demo-note">Demostración: este formulario no registra ni guarda cuentas.</p>
+          <p class="registration-message" id="registrationMessage" role="status" aria-live="polite" hidden></p>
+          <p class="account-prompt">¿Ya tienes cuenta? <button class="link-button" id="showLoginButton" type="button">Inicia sesión</button></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="intro-screen" id="introScreen" aria-hidden="true">
+      <span class="intro-logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 39V20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M24 27C14 27 10 21 10 12c9 0 15 4 15 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 22c0-9 5-14 15-14 0 9-5 15-15 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M17 39h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <p class="intro-name">Herbolario</p>
+      <p class="intro-caption">Un mundo por descubrir</p>
+    </section>
+
+    <section class="catalog" id="catalog" aria-label="Catálogo de plantas medicinales">
+      <header class="site-header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M24 39V20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M24 27C14 27 10 21 10 12c9 0 15 4 15 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M24 22c0-9 5-14 15-14 0 9-5 15-15 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M17 39h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>Herbolario</span>
+        </div>
+        <button class="logout-button" id="logoutButton" type="button">Cerrar sesión</button>
+      </header>
+
+      <nav class="site-navigation" aria-label="Menú principal">
+        <a href="#inicio">Inicio</a>
+        <a href="#sobre-nosotros">Sobre nosotros</a>
+        <a href="#catalogo-plantas">Catálogo de plantas medicinales</a>
+        <a href="#quiz">Mini quiz</a>
+        <a href="#saberes-tradicionales">Saberes tradicionales</a>
+        <a href="#galeria">Galería</a>
+        <a href="#contactos">Contactos</a>
+        <a href="#fuentes">Fuentes de información</a>
+      </nav>
+
+      <section class="catalog-hero catalog-view" id="inicio" aria-labelledby="home-title">
+        <div class="hero-copy">
+          <div class="hero-brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M24 39V20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M24 27C14 27 10 21 10 12c9 0 15 4 15 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M24 22c0-9 5-14 15-14 0 9-5 15-15 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M17 39h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>Herbolario</span>
+          </div>
+          <p class="eyebrow">Proyecto educativo · Conocimiento natural</p>
+          <h1 id="home-title" tabindex="-1">Herbolario</h1>
+          <p class="hero-description">El proyecto se desarrolló durante el ciclo 2026-2027 en el CECyTEM San Felipe del Progreso, con la participación de los estudiantes de tercer semestre. El propósito es desarrollar un catálogo virtual de plantas medicinales que permita recopilar y difundir estos conocimientos.</p>
+        </div>
+        <div class="hero-visual">
+          <svg viewBox="0 0 440 390" role="img" aria-labelledby="hero-image-title hero-image-desc" xmlns="http://www.w3.org/2000/svg">
+            <title id="hero-image-title">Ilustración de una planta medicinal</title>
+            <desc id="hero-image-desc">Una planta verde con hojas y flores creciendo en una maceta.</desc>
+            <circle cx="220" cy="177" r="143" fill="#315c49"/>
+            <circle cx="326" cy="89" r="22" fill="#d8c98f"/>
+            <path d="M218 300C218 250 220 193 220 105" fill="none" stroke="#d7e1b5" stroke-linecap="round" stroke-width="8"/>
+            <path d="M219 252C180 234 155 206 151 168" fill="none" stroke="#d7e1b5" stroke-linecap="round" stroke-width="6"/>
+            <path d="M220 224C258 209 282 179 287 143" fill="none" stroke="#d7e1b5" stroke-linecap="round" stroke-width="6"/>
+            <path d="M219 190C190 173 180 143 185 113" fill="none" stroke="#d7e1b5" stroke-linecap="round" stroke-width="5"/>
+            <path d="M221 164C249 149 258 121 252 92" fill="none" stroke="#d7e1b5" stroke-linecap="round" stroke-width="5"/>
+            <path d="M151 168C112 160 94 132 99 100C132 104 154 126 151 168Z" fill="#9fb982"/>
+            <path d="M287 143C323 125 335 96 324 67C293 78 278 105 287 143Z" fill="#b5c991"/>
+            <path d="M185 113C155 91 151 62 165 38C192 54 201 81 185 113Z" fill="#88a875"/>
+            <path d="M252 92C269 61 258 34 234 18C216 43 220 72 252 92Z" fill="#d7e1b5"/>
+            <path d="M152 168C134 147 119 130 102 111M287 143C300 119 312 99 323 79M185 113C176 88 170 68 167 49M252 92C242 67 238 47 237 29" fill="none" stroke="#496b4c" stroke-linecap="round" stroke-width="3"/>
+            <path d="M211 294H229L239 344H201L211 294Z" fill="#bd805b"/>
+            <rect x="200" y="292" width="40" height="14" rx="4" fill="#d59a70"/>
+            <path d="M198 344H242" stroke="#e9c5a1" stroke-linecap="round" stroke-width="5"/>
+            <path d="M116 289C129 280 140 280 151 289M291 268C304 259 315 259 326 268" fill="none" stroke="#d7e1b5" stroke-linecap="round" stroke-width="4" opacity=".8"/>
+          </svg>
+        </div>
+      </section>
+
+      <section class="content-section catalog-view" id="sobre-nosotros" hidden>
+        <p class="eyebrow">Nuestra propuesta</p>
+        <h2>Sobre nosotros</h2>
+        <p>Herbolario es un espacio informativo para conocer plantas medicinales, su historia y su presencia en distintas culturas. Nuestro propósito es acercar el conocimiento y promover una consulta responsable de fuentes confiables.</p>
+        <h3>Relación con la cultura mazahua</h3>
+        <p>Este proyecto se relaciona con la cultura mazahua a través del reconocimiento de sus conocimientos tradicionales sobre las plantas medicinales y su vínculo con el territorio, la alimentación y el cuidado de la salud. Desde el CECyTEM San Felipe del Progreso, buscamos documentar y difundir este patrimonio cultural desde una perspectiva de respeto, evitando apropiaciones y valorando a quienes han conservado los saberes de generación en generación.</p>
+        <h3>Propósito</h3>
+        <p>El propósito es desarrollar un catálogo virtual de plantas medicinales que permita recopilar y difundir estos conocimientos tradicionales, contribuyendo a su preservación entre las nuevas generaciones.</p>
+      </section>
+
+      <section class="plant-section catalog-view" id="catalogo-plantas" hidden>
+        <div class="section-heading">
+          <p class="eyebrow">El catálogo</p>
+          <h2>Conoce sus historias</h2>
+        </div>
+
+        <div class="plant-tools">
+          <div class="plant-tool">
+            <label for="plantSearch">Buscar por nombre (español, inglés o mazahua)</label>
+            <input id="plantSearch" type="search" placeholder="Ej. sábila, aloe vera, Lota" autocomplete="off">
+            <p class="plant-search-status" id="plantSearchStatus" role="status" aria-live="polite"></p>
+          </div>
+          <div class="plant-tool">
+            <label for="plantLanguage">Mostrar nombres en</label>
+            <select id="plantLanguage">
+              <option value="all">Todos los idiomas</option>
+              <option value="es">Español</option>
+              <option value="en">English</option>
+              <option value="mazahua">Mazahua</option>
+            </select>
+          </div>
+        </div>
+
+        <ul class="plant-list">
+          <li>
+            <img src="./imagenes/insulina.jpg.jpg" alt="Insulina / insulin plant">
+            <div class="plant-names"><p><strong>Español:</strong> Insulina</p><p><strong>English:</strong> Insulin plant</p><p><strong>Mazahua:</strong> Por validar localmente</p></div>
+            <p class="plant-use"><strong>Uso tradicional:</strong> Pendiente de documentar. El nombre común puede referirse a distintas especies y la fotografía no permite identificarla con seguridad.</p>
+          </li>
+          <li>
+            <img src="./imagenes/hoja de aguacate.jpg.jpg" alt="Hoja de aguacate / avocado leaf">
+            <div class="plant-names"><p><strong>Español:</strong> Hoja de aguacate</p><p><strong>English:</strong> Avocado leaf</p><p><strong>Mazahua:</strong> Por validar localmente</p></div>
+            <p class="plant-use"><strong>Uso tradicional reportado:</strong> Una ficha etnobotánica huasteca registra las hojas para molestias estomacales; las prácticas varían entre comunidades. <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?l=4&amp;p=huasteco&amp;cr=15&amp;t=aguacate&amp;id=588" target="_blank" rel="noopener noreferrer">Fuente: UNAM</a></p>
+          </li>
+          <li>
+            <img src="./imagenes/bugambilia.jpg.jpg" alt="Bugambilia / bougainvillea">
+            <div class="plant-names"><p><strong>Español:</strong> Bugambilia</p><p><strong>English:</strong> Bougainvillea</p><p><strong>Mazahua:</strong> Por validar localmente</p></div>
+            <p class="plant-use"><strong>Uso tradicional reportado:</strong> Una ficha cora registra su uso tradicional para tos y bronquitis; esto no confirma eficacia médica. <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?l=4&amp;p=cora&amp;cr=14&amp;t=bugambilia&amp;id=492" target="_blank" rel="noopener noreferrer">Fuente: UNAM</a></p>
+          </li>
+          <li>
+            <img src="./imagenes/aloe vera.jpg" alt="Sábila / aloe vera">
+            <div class="plant-names"><p><strong>Español:</strong> Sábila</p><p><strong>English:</strong> Aloe vera</p><p><strong>Mazahua:</strong> <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=sabila&amp;id=693" target="_blank" rel="noopener noreferrer">Tziguaru/</a></p></div>
+            <p class="plant-use"><strong>Uso tradicional reportado:</strong> La ficha mazahua de San Felipe del Progreso registra usos relacionados con malestares de pecho, torceduras y caída del cabello. <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=sabila&amp;id=693" target="_blank" rel="noopener noreferrer">Fuente: UNAM</a></p>
+          </li>
+          <li>
+            <img src="./imagenes/hierbabuena.jpg" alt="Hierbabuena / spearmint">
+            <div class="plant-names"><p><strong>Español:</strong> Hierbabuena</p><p><strong>English:</strong> Spearmint</p><p><strong>Mazahua (lisa):</strong> <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=hierbabuena-lisa&amp;id=695" target="_blank" rel="noopener noreferrer">Xitza/na/ dyaga xu/ru/</a></p><p><strong>Mazahua (china):</strong> <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=hierbabuena-china&amp;id=696" target="_blank" rel="noopener noreferrer">Xitza/na/ na xu/ru/</a></p></div>
+            <p class="plant-use"><strong>Uso tradicional reportado:</strong> Las fichas mazahuas locales la relacionan con molestias digestivas, dolor de cabeza y limpias. <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=hierbabuena-lisa&amp;id=695" target="_blank" rel="noopener noreferrer">Hierbabuena lisa</a> · <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=hierbabuena-china&amp;id=696" target="_blank" rel="noopener noreferrer">hierbabuena china</a></p>
+          </li>
+          <li>
+            <img src="./imagenes/ruda.jpg.jpg" alt="Ruda / rue">
+            <div class="plant-names"><p><strong>Español:</strong> Ruda</p><p><strong>English:</strong> Rue</p><p><strong>Mazahua:</strong> <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=ruda&amp;id=664" target="_blank" rel="noopener noreferrer">Lota</a></p></div>
+            <p class="plant-use"><strong>Uso tradicional reportado:</strong> La ficha mazahua de San Felipe la registra en limpias y en prácticas relacionadas con el mal aire y el vómito infantil. No es una recomendación de ingestión. <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=ruda&amp;id=664" target="_blank" rel="noopener noreferrer">Fuente: UNAM</a></p>
+          </li>
+          <li>
+            <img src="./imagenes/romero.jpg.jpg" alt="Romero / rosemary">
+            <div class="plant-names"><p><strong>Español:</strong> Romero</p><p><strong>English:</strong> Rosemary</p><p><strong>Mazahua:</strong> <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=romero&amp;id=681" target="_blank" rel="noopener noreferrer">Romero/</a></p></div>
+            <p class="plant-use"><strong>Uso tradicional reportado:</strong> En la ficha mazahua local se menciona para prácticas relacionadas con mal aire, mal de ojo y molestias del cuero cabelludo. <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=romero&amp;id=681" target="_blank" rel="noopener noreferrer">Fuente: UNAM</a></p>
+          </li>
+          <li>
+            <img src="./imagenes/hoja de guayaba.jpg.jpg" alt="Hoja de guayaba / guava leaf">
+            <div class="plant-names"><p><strong>Español:</strong> Hoja de guayaba</p><p><strong>English:</strong> Guava leaf</p><p><strong>Mazahua:</strong> Por validar localmente</p></div>
+            <p class="plant-use"><strong>Uso tradicional reportado:</strong> En la herbolaria mexicana se documentan hojas y frutos para molestias digestivas, como dolor de estómago y diarrea. <a href="https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2023.1108306/full" target="_blank" rel="noopener noreferrer">Fuente: revisión académica</a></p>
+          </li>
+          <li>
+            <img src="./imagenes/manzanilla.jpg" alt="Manzanilla / chamomile">
+            <div class="plant-names"><p><strong>Español:</strong> Manzanilla</p><p><strong>English:</strong> Chamomile</p><p><strong>Mazahua:</strong> Por validar localmente</p></div>
+            <p class="plant-use"><strong>Uso tradicional reportado:</strong> Un estudio etnobotánico en Guadalajara registra la manzanilla para molestias digestivas. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12430341/" target="_blank" rel="noopener noreferrer">Fuente: estudio académico</a></p>
+          </li>
+          <li>
+            <img src="./imagenes/jengibre.jpg" alt="Jengibre / ginger">
+            <div class="plant-names"><p><strong>Español:</strong> Jengibre</p><p><strong>English:</strong> Ginger</p><p><strong>Mazahua:</strong> Por validar localmente</p></div>
+            <p class="plant-use"><strong>Uso tradicional reportado:</strong> En un estudio etnobotánico en Guadalajara se registra para molestias digestivas y náuseas. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12430341/" target="_blank" rel="noopener noreferrer">Fuente: estudio académico</a></p>
+          </li>
+        </ul>
+
+        <aside class="notice">
+          <strong>Importante:</strong> Estos usos tradicionales son reportes culturales, no prueban eficacia ni sustituyen atención médica. Las plantas pueden causar efectos secundarios o interactuar con medicamentos. Consulta a un profesional de la salud antes de utilizarlas.
+        </aside>
+      </section>
+
+      <section class="content-section catalog-view" id="quiz" hidden>
+        <p class="eyebrow">Aprender jugando</p>
+        <h2>Mini quiz del herbolario</h2>
+        <p>Responde estas preguntas sobre los nombres y el uso responsable de la información del catálogo.</p>
+        <form class="quiz-form" id="plantQuizForm">
+          <fieldset class="quiz-question">
+            <legend>1. ¿Cuál de estos nombres mazahuas aparece en la ficha de la ruda?</legend>
+            <label class="quiz-option"><input type="radio" name="quiz1" value="lota" data-correct="true" required> Lota</label>
+            <label class="quiz-option"><input type="radio" name="quiz1" value="romero"> Romero/</label>
+            <label class="quiz-option"><input type="radio" name="quiz1" value="tziguaru"> Tziguaru/</label>
+          </fieldset>
+          <fieldset class="quiz-question">
+            <legend>2. ¿Cuál es el nombre en inglés de jengibre?</legend>
+            <label class="quiz-option"><input type="radio" name="quiz2" value="ginger" data-correct="true" required> Ginger</label>
+            <label class="quiz-option"><input type="radio" name="quiz2" value="rosemary"> Rosemary</label>
+            <label class="quiz-option"><input type="radio" name="quiz2" value="chamomile"> Chamomile</label>
+          </fieldset>
+          <fieldset class="quiz-question">
+            <legend>3. ¿Qué indica «Por validar localmente» en un nombre mazahua?</legend>
+            <label class="quiz-option"><input type="radio" name="quiz3" value="confirmar" data-correct="true" required> Que hace falta confirmarlo con personas hablantes o conocedoras de la comunidad.</label>
+            <label class="quiz-option"><input type="radio" name="quiz3" value="traduccion"> Que es una traducción comprobada.</label>
+            <label class="quiz-option"><input type="radio" name="quiz3" value="noexiste"> Que esa planta no existe en la comunidad.</label>
+          </fieldset>
+          <fieldset class="quiz-question">
+            <legend>4. ¿Los usos tradicionales reportados garantizan eficacia o sustituyen la atención médica?</legend>
+            <label class="quiz-option"><input type="radio" name="quiz4" value="no" data-correct="true" required> No; son reportes culturales y no sustituyen la atención profesional.</label>
+            <label class="quiz-option"><input type="radio" name="quiz4" value="si"> Sí, siempre.</label>
+          </fieldset>
+          <fieldset class="quiz-question">
+            <legend>5. ¿Qué conviene hacer antes de usar una planta con fines de salud?</legend>
+            <label class="quiz-option"><input type="radio" name="quiz5" value="consultar" data-correct="true" required> Consultar a un profesional de la salud.</label>
+            <label class="quiz-option"><input type="radio" name="quiz5" value="suspender"> Suspender los medicamentos recetados.</label>
+            <label class="quiz-option"><input type="radio" name="quiz5" value="tomar"> Tomarla sin revisar posibles riesgos.</label>
+          </fieldset>
+          <button class="submit-button quiz-submit" type="submit">Revisar mis respuestas</button>
+          <button class="link-button" type="reset">Volver a intentar</button>
+        </form>
+        <p class="quiz-result" id="quizResult" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <section class="content-section catalog-view" id="saberes-tradicionales" hidden>
+        <p class="eyebrow">Memoria y cultura</p>
+        <h2>Saberes tradicionales</h2>
+        <p>La herbolaria reúne los conocimientos y tradiciones relacionados con el uso, el cultivo y la preparación de plantas para el cuidado de la salud. Estos saberes se transmiten de generación en generación dentro de las familias y comunidades, y forman parte de prácticas como la recolección responsable, la identificación de plantas, la preparación de infusiones, cataplasmas y extractos, así como el acompañamiento de enfermedades comunes.</p>
+        <p>En San Felipe del Progreso y en la cultura mazahua, la relación con las plantas también puede vincularse con el territorio, las estaciones del año y los conocimientos locales. Cada comunidad conserva formas particulares de nombrar, recolectar y preparar las plantas, por lo que es fundamental valorar a las personas que mantienen estos saberes y evitar generalizaciones.</p>
+        <p>Las tradiciones herbolarias no sustituyen la atención médica profesional. Antes de utilizar una planta, conviene consultar a especialistas de salud y a personas reconocidas por su conocimiento tradicional, considerando posibles alergias, interacciones con medicamentos y condiciones personales.</p>
+      </section>
+
+      <section class="content-section catalog-view" id="galeria" hidden>
+        <p class="eyebrow">Un vistazo al herbario</p>
+        <h2>Galería</h2>
+        <p>Una colección fotográfica de las plantas incluidas en este catálogo.</p>
+        <div class="gallery-grid">
+          <figure class="gallery-item">
+            <img src="./imagenes/manzanilla.jpg" alt="Manzanilla / chamomile">
+            <figcaption class="plant-names"><p><strong>Español:</strong> Manzanilla</p><p><strong>English:</strong> Chamomile</p><p><strong>Mazahua:</strong> Por validar localmente</p></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="./imagenes/hierbabuena.jpg" alt="Hierbabuena / spearmint">
+            <figcaption class="plant-names"><p><strong>Español:</strong> Hierbabuena</p><p><strong>English:</strong> Spearmint</p><p><strong>Mazahua (lisa):</strong> <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=hierbabuena-lisa&amp;id=695" target="_blank" rel="noopener noreferrer">Xitza/na/ dyaga xu/ru/</a></p><p><strong>Mazahua (china):</strong> <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=hierbabuena-china&amp;id=696" target="_blank" rel="noopener noreferrer">Xitza/na/ na xu/ru/</a></p></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="./imagenes/jengibre.jpg" alt="Jengibre / ginger">
+            <figcaption class="plant-names"><p><strong>Español:</strong> Jengibre</p><p><strong>English:</strong> Ginger</p><p><strong>Mazahua:</strong> Por validar localmente</p></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="./imagenes/aloe vera.jpg" alt="Sábila / aloe vera">
+            <figcaption class="plant-names"><p><strong>Español:</strong> Sábila</p><p><strong>English:</strong> Aloe vera</p><p><strong>Mazahua:</strong> <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=sabila&amp;id=693" target="_blank" rel="noopener noreferrer">Tziguaru/</a></p></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="./imagenes/insulina.jpg.jpg" alt="Insulina / insulin plant">
+            <figcaption class="plant-names"><p><strong>Español:</strong> Insulina</p><p><strong>English:</strong> Insulin plant</p><p><strong>Mazahua:</strong> Por validar localmente</p></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="./imagenes/hoja de aguacate.jpg.jpg" alt="Hoja de aguacate / avocado leaf">
+            <figcaption class="plant-names"><p><strong>Español:</strong> Hoja de aguacate</p><p><strong>English:</strong> Avocado leaf</p><p><strong>Mazahua:</strong> Por validar localmente</p></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="./imagenes/bugambilia.jpg.jpg" alt="Bugambilia / bougainvillea">
+            <figcaption class="plant-names"><p><strong>Español:</strong> Bugambilia</p><p><strong>English:</strong> Bougainvillea</p><p><strong>Mazahua:</strong> Por validar localmente</p></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="./imagenes/ruda.jpg.jpg" alt="Ruda / rue">
+            <figcaption class="plant-names"><p><strong>Español:</strong> Ruda</p><p><strong>English:</strong> Rue</p><p><strong>Mazahua:</strong> <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=ruda&amp;id=664" target="_blank" rel="noopener noreferrer">Lota</a></p></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="./imagenes/romero.jpg.jpg" alt="Romero / rosemary">
+            <figcaption class="plant-names"><p><strong>Español:</strong> Romero</p><p><strong>English:</strong> Rosemary</p><p><strong>Mazahua:</strong> <a href="http://medicinatradicionalmexicana.unam.mx/fmim/termino.php?v=l&amp;l=4&amp;p=mazahua&amp;cr=17&amp;t=romero&amp;id=681" target="_blank" rel="noopener noreferrer">Romero/</a></p></figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="./imagenes/hoja de guayaba.jpg.jpg" alt="Hoja de guayaba / guava leaf">
+            <figcaption class="plant-names"><p><strong>Español:</strong> Hoja de guayaba</p><p><strong>English:</strong> Guava leaf</p><p><strong>Mazahua:</strong> Por validar localmente</p></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="content-section catalog-view" id="fuentes" hidden>
+        <p class="eyebrow">Para seguir aprendiendo</p>
+        <h2>Fuentes de información</h2>
+        <p>Consulta fuentes de salud reconocidas para ampliar la información y verificar posibles precauciones.</p>
+        <ul class="source-list">
+          <li class="source-card">
+            <h3>National Center for Complementary and Integrative Health (NCCIH)</h3>
+            <a href="https://www.nccih.nih.gov/health/herbsataglance" target="_blank" rel="noopener noreferrer">Herbs at a Glance</a>
+          </li>
+          <li class="source-card">
+            <h3>MedlinePlus</h3>
+            <a href="https://medlineplus.gov/druginfo/herb_All.html" target="_blank" rel="noopener noreferrer">Hierbas y suplementos</a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="content-section catalog-view" id="contactos" hidden>
+        <p class="eyebrow">Conversemos</p>
+        <h2>Contactos</h2>
+        <p>¿Tienes preguntas o sugerencias sobre este herbario?</p>
+        <div class="contact-placeholder">
+          <p><strong>Teléfono de ejemplo (no real):</strong> +52 55 0000 0000</p>
+          <p><strong>Facebook del plantel:</strong> <a href="https://www.facebook.com/CecytemPlantelSanFelipeDelProgreso/" target="_blank" rel="noopener noreferrer">CECyTEM San Felipe del Progreso</a></p>
+          <p><strong>Instagram del plantel:</strong> <a href="https://www.instagram.com/cecytemsfp/" target="_blank" rel="noopener noreferrer">@cecytemsfp</a></p>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>&copy; 2026 Herbolario · Conoce la naturaleza con responsabilidad.</p>
+      </footer>
+    </section>
+
+    <aside class="plant-mascot is-login" aria-label="Plantita guía">
+      <div class="plant-mascot-message" id="plantMascotMessage">
+        <p id="plantMascotMessageText" role="status" aria-live="polite">¡Hola! Soy tu plantita guía. Arrástrame a donde quieras o tócame para escuchar algo.</p>
+        <button class="plant-mascot-close" id="plantMascotCloseButton" type="button" aria-label="Ocultar saludo">×</button>
+      </div>
+      <button class="plant-mascot-button" id="plantMascotButton" type="button" aria-label="Hablar con la plantita o arrastrarla para moverla" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" aria-expanded="true" aria-controls="plantMascotMessage" aria-describedby="plantMascotMessageText" title="Arrástrame a donde quieras">
+        <svg class="mascot-plant-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <path class="mascot-leaf-left" d="M48 43C31 42 21 31 23 16c16-1 28 9 25 27Z" fill="#b5c991"/>
+          <path class="mascot-leaf-right" d="M52 43c17-1 27-12 25-27-16-1-28 9-25 27Z" fill="#d7e1b5"/>
+          <path d="M50 54V36" fill="none" stroke="#d7e1b5" stroke-linecap="round" stroke-width="4"/>
+          <path d="M27 49h46l-6 34c-1 7-33 7-34 0l-6-34Z" fill="#bd805b"/>
+          <rect x="25" y="47" width="50" height="10" rx="4" fill="#d59a70"/>
+          <circle cx="42" cy="68" r="2.5" fill="#402932"/>
+          <circle cx="58" cy="68" r="2.5" fill="#402932"/>
+          <path d="M45 75c3 3 7 3 10 0" fill="none" stroke="#402932" stroke-linecap="round" stroke-width="2.5"/>
+          <path d="M35 86h30" fill="none" stroke="#e9c5a1" stroke-linecap="round" stroke-width="3"/>
+        </svg>
+      </button>
+    </aside>
+  </main>
+
+  <script>
+    const loginScreen = document.getElementById("loginScreen");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const registrationMessage = document.getElementById("registrationMessage");
+    const newPasswordInput = document.getElementById("newPassword");
+    const confirmPasswordInput = document.getElementById("confirmPassword");
+    const showRegisterButton = document.getElementById("showRegisterButton");
+    const showLoginButton = document.getElementById("showLoginButton");
+    const introScreen = document.getElementById("introScreen");
+    const catalog = document.getElementById("catalog");
+    const logoutButton = document.getElementById("logoutButton");
+    const navigation = document.querySelector(".site-navigation");
+    const catalogViews = document.querySelectorAll(".catalog-view");
+    const animationDuration = 2500;
+    const plantImages = document.querySelectorAll(".plant-list img, .gallery-item img");
+    const plantMascotButton = document.getElementById("plantMascotButton");
+    const plantMascot = document.querySelector(".plant-mascot");
+    const plantMascotMessage = document.getElementById("plantMascotMessage");
+    const plantMascotMessageText = document.getElementById("plantMascotMessageText");
+    const plantMascotCloseButton = document.getElementById("plantMascotCloseButton");
+    const plantMascotMessages = [
+      "¡Hola! Soy tu plantita guía. Arrástrame a donde quieras o tócame para escuchar algo.",
+      "¡Qué gusto verte! ¿Exploramos el catálogo de plantas?",
+      "¡Vas muy bien! Sigue aprendiendo sobre la naturaleza.",
+      "Recuerda consultar fuentes confiables y al personal de salud.",
+      "¡Tú puedes con ese 10! Sigue echándole ganas. 🌱"
+    ];
+    let plantMascotMessageIndex = 0;
+    let plantMascotDrag = null;
+    let plantMascotClickSuppressed = false;
+
+    plantImages.forEach((image) => {
+      image.decoding = "async";
+      image.loading = "lazy";
+      image.addEventListener("error", () => {
+        const fileName = decodeURIComponent(image.getAttribute("src").split("/").pop());
+        const fallbackSources = [
+          `../imagenes/${fileName}`,
+          `/imagenes/${fileName}`,
+          `../imagenes/${encodeURI(fileName)}`
+        ];
+        const fallbackIndex = Number(image.dataset.fallbackIndex || 0);
+
+        if (fallbackIndex >= fallbackSources.length) {
+          image.style.objectFit = "contain";
+          return;
+        }
+
+        image.dataset.fallbackIndex = String(fallbackIndex + 1);
+        image.src = fallbackSources[fallbackIndex];
+      });
+    });
+
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      plantMascotMessage.hidden = true;
+      plantMascotButton.setAttribute("aria-expanded", "false");
+    }
+
+    function movePlantMascot(left, top) {
+      const bounds = plantMascot.getBoundingClientRect();
+      const margin = 8;
+      const maxLeft = Math.max(margin, window.innerWidth - bounds.width - margin);
+      const maxTop = Math.max(margin, window.innerHeight - bounds.height - margin);
+      plantMascot.classList.add("is-positioned");
+      plantMascot.style.left = `${Math.min(Math.max(margin, left), maxLeft)}px`;
+      plantMascot.style.top = `${Math.min(Math.max(margin, top), maxTop)}px`;
+      plantMascot.style.right = "auto";
+      plantMascot.style.bottom = "auto";
+    }
+
+    window.addEventListener("resize", () => {
+      if (!plantMascot.classList.contains("is-positioned")) {
+        return;
+      }
+
+      const bounds = plantMascot.getBoundingClientRect();
+      movePlantMascot(bounds.left, bounds.top);
+    });
+
+    plantMascotButton.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) {
+        return;
+      }
+
+      const bounds = plantMascot.getBoundingClientRect();
+      plantMascotDrag = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        left: bounds.left,
+        top: bounds.top,
+        moved: false
+      };
+      plantMascotButton.setPointerCapture(event.pointerId);
+    });
+
+    plantMascotButton.addEventListener("pointermove", (event) => {
+      if (!plantMascotDrag || plantMascotDrag.pointerId !== event.pointerId) {
+        return;
+      }
+
+      const deltaX = event.clientX - plantMascotDrag.startX;
+      const deltaY = event.clientY - plantMascotDrag.startY;
+      if (!plantMascotDrag.moved && Math.hypot(deltaX, deltaY) < 5) {
+        return;
+      }
+
+      plantMascotDrag.moved = true;
+      event.preventDefault();
+      plantMascot.classList.add("is-dragging");
+      movePlantMascot(plantMascotDrag.left + deltaX, plantMascotDrag.top + deltaY);
+    });
+
+    plantMascotButton.addEventListener("pointerup", (event) => {
+      if (!plantMascotDrag || plantMascotDrag.pointerId !== event.pointerId) {
+        return;
+      }
+
+      const wasMoved = plantMascotDrag.moved;
+      plantMascotDrag = null;
+      plantMascot.classList.remove("is-dragging");
+      if (wasMoved) {
+        plantMascotClickSuppressed = true;
+        window.setTimeout(() => {
+          plantMascotClickSuppressed = false;
+        }, 0);
+      }
+    });
+
+    plantMascotButton.addEventListener("pointercancel", () => {
+      plantMascotDrag = null;
+      plantMascot.classList.remove("is-dragging");
+    });
+
+    plantMascotButton.addEventListener("keydown", (event) => {
+      const movement = {
+        ArrowUp: [0, -24],
+        ArrowDown: [0, 24],
+        ArrowLeft: [-24, 0],
+        ArrowRight: [24, 0]
+      }[event.key];
+
+      if (!movement) {
+        return;
+      }
+
+      event.preventDefault();
+      const bounds = plantMascot.getBoundingClientRect();
+      movePlantMascot(bounds.left + movement[0], bounds.top + movement[1]);
+    });
+
+    plantMascotButton.addEventListener("click", () => {
+      if (plantMascotClickSuppressed) {
+        plantMascotClickSuppressed = false;
+        return;
+      }
+
+      plantMascotMessageIndex = (plantMascotMessageIndex + 1) % plantMascotMessages.length;
+      plantMascotMessageText.textContent = plantMascotMessages[plantMascotMessageIndex];
+      plantMascotMessage.hidden = false;
+      plantMascotButton.setAttribute("aria-expanded", "true");
+      plantMascotButton.classList.remove("is-cheering");
+      void plantMascotButton.offsetWidth;
+      plantMascotButton.classList.add("is-cheering");
+    });
+
+    plantMascotButton.addEventListener("animationend", (event) => {
+      if (event.animationName === "mascot-hop") {
+        plantMascotButton.classList.remove("is-cheering");
+      }
+    });
+
+    plantMascotCloseButton.addEventListener("click", () => {
+      plantMascotMessage.hidden = true;
+      plantMascotButton.setAttribute("aria-expanded", "false");
+      plantMascotButton.focus();
+    });
+
+    function showView(viewId, updateHistory) {
+      const activeView = document.getElementById(viewId);
+      if (!activeView || !activeView.classList.contains("catalog-view")) {
+        return;
+      }
+
+      catalogViews.forEach((view) => {
+        view.hidden = view !== activeView;
+      });
+
+      navigation.querySelectorAll("a").forEach((link) => {
+        if (link.hash === `#${viewId}`) {
+          link.setAttribute("aria-current", "page");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+
+      if (updateHistory && window.location.hash !== `#${viewId}`) {
+        window.history.pushState(null, "", `#${viewId}`);
+      }
+
+      window.scrollTo(0, 0);
+    }
+
+    const plantSearch = document.getElementById("plantSearch");
+    const plantLanguage = document.getElementById("plantLanguage");
+    const plantSearchStatus = document.getElementById("plantSearchStatus");
+    const plantCards = Array.from(document.querySelectorAll("#catalogo-plantas .plant-list > li"));
+
+    function normalizePlantSearch(value) {
+      return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
+    }
+
+    function getPlantNameLanguage(row) {
+      const label = row.querySelector("strong").textContent.trim();
+      if (label === "Español:") {
+        return "es";
+      }
+      if (label === "English:") {
+        return "en";
+      }
+      return "mazahua";
+    }
+
+    function filterPlants() {
+      const query = normalizePlantSearch(plantSearch.value);
+      const selectedLanguage = plantLanguage.value;
+      let visibleCount = 0;
+
+      plantCards.forEach((card) => {
+        const nameRows = card.querySelectorAll(".plant-names p");
+        const searchableNames = [];
+
+        nameRows.forEach((row) => {
+          const rowLanguage = getPlantNameLanguage(row);
+          row.hidden = selectedLanguage !== "all" && rowLanguage !== selectedLanguage;
+          const label = row.querySelector("strong").textContent;
+          const name = row.textContent.replace(label, "").trim();
+          if (!row.hidden && !normalizePlantSearch(name).includes("por validar localmente")) {
+            searchableNames.push(name);
+          }
+        });
+
+        const matches = !query || searchableNames.some((name) => normalizePlantSearch(name).includes(query));
+        card.hidden = !matches;
+        if (matches) {
+          visibleCount += 1;
+        }
+      });
+
+      if (query && visibleCount === 0) {
+        plantSearchStatus.textContent = "No encontramos plantas con ese nombre. Prueba otra búsqueda.";
+      } else if (query) {
+        plantSearchStatus.textContent = `Se encontraron ${visibleCount} de ${plantCards.length} plantas.`;
+      } else {
+        plantSearchStatus.textContent = `Se muestran ${visibleCount} de ${plantCards.length} plantas.`;
+      }
+    }
+
+    plantSearch.addEventListener("input", filterPlants);
+    plantLanguage.addEventListener("change", filterPlants);
+    filterPlants();
+
+    const plantQuizForm = document.getElementById("plantQuizForm");
+    const quizResult = document.getElementById("quizResult");
+    const quizQuestions = Array.from(plantQuizForm.querySelectorAll(".quiz-question"));
+
+    plantQuizForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!plantQuizForm.reportValidity()) {
+        return;
+      }
+
+      const score = quizQuestions.reduce((total, question) => {
+        const answer = question.querySelector("input:checked");
+        return total + (answer && answer.dataset.correct === "true" ? 1 : 0);
+      }, 0);
+      const feedback = score === quizQuestions.length
+        ? " ¡Excelente, respondiste todo correctamente!"
+        : score >= 3
+          ? " ¡Buen trabajo! Puedes volver a intentarlo para mejorar tu resultado."
+          : " Sigue explorando el catálogo y vuelve a intentarlo.";
+
+      quizResult.textContent = `Obtuviste ${score} de ${quizQuestions.length}.${feedback}`;
+      quizResult.hidden = false;
+    });
+
+    plantQuizForm.addEventListener("reset", () => {
+      quizResult.textContent = "";
+      quizResult.hidden = true;
+    });
+
+    navigation.addEventListener("click", (event) => {
+      const link = event.target.closest("a[href^='#']");
+      if (!link) {
+        return;
+      }
+
+      event.preventDefault();
+      showView(link.hash.slice(1), true);
+    });
+
+    window.addEventListener("popstate", () => {
+      showView(window.location.hash.slice(1) || "inicio", false);
+    });
+
+    document.querySelectorAll(".password-toggle").forEach((toggle) => {
+      const passwordInput = document.getElementById(toggle.dataset.target);
+      toggle.addEventListener("click", () => {
+        const showPassword = passwordInput.type === "password";
+        passwordInput.type = showPassword ? "text" : "password";
+        toggle.setAttribute("aria-pressed", String(showPassword));
+        toggle.setAttribute("aria-label", `${showPassword ? "Ocultar" : "Mostrar"} contraseña`);
+      });
+    });
+
+    confirmPasswordInput.addEventListener("input", () => {
+      confirmPasswordInput.setCustomValidity("");
+    });
+
+    showRegisterButton.addEventListener("click", () => {
+      loginForm.hidden = true;
+      registerForm.hidden = false;
+      document.getElementById("newUsername").focus();
+    });
+
+    showLoginButton.addEventListener("click", () => {
+      registerForm.hidden = true;
+      loginForm.hidden = false;
+      registrationMessage.hidden = true;
+      registrationMessage.textContent = "";
+      registerForm.reset();
+      confirmPasswordInput.setCustomValidity("");
+      registerForm.querySelectorAll(".password-toggle").forEach((toggle) => {
+        document.getElementById(toggle.dataset.target).type = "password";
+        toggle.setAttribute("aria-pressed", "false");
+        toggle.setAttribute("aria-label", "Mostrar contraseña");
+      });
+      document.getElementById("username").focus();
+    });
+
+    registerForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      confirmPasswordInput.setCustomValidity(
+        newPasswordInput.value === confirmPasswordInput.value ? "" : "Las contraseñas no coinciden."
+      );
+      if (!registerForm.reportValidity()) {
+        return;
+      }
+
+      registrationMessage.textContent = "Este sitio es una demostración: no se creó ni guardó ninguna cuenta.";
+      registrationMessage.hidden = false;
+    });
+
+    loginForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      loginScreen.hidden = true;
+      plantMascot.classList.remove("is-login");
+      introScreen.setAttribute("aria-hidden", "false");
+      introScreen.classList.remove("is-playing");
+      void introScreen.offsetWidth;
+      introScreen.classList.add("is-playing");
+
+      window.setTimeout(() => {
+        introScreen.classList.remove("is-playing");
+        introScreen.setAttribute("aria-hidden", "true");
+        plantMascotMessage.hidden = false;
+        plantMascotButton.setAttribute("aria-expanded", "true");
+        catalog.classList.add("is-visible");
+        document.title = "Catálogo | Herbolario";
+        window.history.replaceState(null, "", "#inicio");
+        showView("inicio", false);
+        document.querySelector("#inicio h1").focus();
+      }, animationDuration);
+    });
+
+    logoutButton.addEventListener("click", () => {
+      catalog.classList.remove("is-visible");
+      loginScreen.hidden = false;
+      plantMascot.classList.add("is-login");
+      if (window.matchMedia("(max-width: 760px)").matches) {
+        plantMascotMessage.hidden = true;
+        plantMascotButton.setAttribute("aria-expanded", "false");
+      }
+      loginForm.reset();
+      document.title = "Herbolario | Plantas medicinales";
+      document.getElementById("username").focus();
+    });
+  </script>
+</body>
+</html>
